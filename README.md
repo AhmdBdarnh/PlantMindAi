@@ -1,355 +1,323 @@
-# 🌱 Smart Greenhouse Automation System
+# PlantMind AI
 
-An advanced IoT-based greenhouse automation system with real-time monitoring, autonomous climate control, and web-based dashboard.
+### AI-Powered, Resource-Aware Greenhouse Control System
 
-## 📋 Table of Contents
+PlantMind AI is an intelligent greenhouse management platform that combines autonomous environmental control, IoT, artificial intelligence, computer vision, and resource optimization.
 
-- [Overview](#overview)
-- [Features](#features)
-- [System Architecture](#system-architecture)
-- [Hardware Requirements](#hardware-requirements)
-- [Software Requirements](#software-requirements)
-- [Installation](#installation)
-- [Usage](#usage)
-- [API Documentation](#api-documentation)
-- [Configuration](#configuration)
-- [Contributing](#contributing)
-- [License](#license)
+Developed as a B.Sc. Software Engineering final-year project at Shenkar College (2026), the system integrates hardware, backend services, cloud infrastructure, and a responsive web dashboard.
 
-## 🎯 Overview
+## Project Overview
 
-This project implements a complete greenhouse automation solution combining:
-- **IoT Hardware**: Raspberry Pi 5, ESP32, and multiple environmental sensors
-- **Backend**: Python Flask server with PID control algorithms
-- **Frontend**: React-based web dashboard with real-time updates
-- **Cloud Integration**: MQTT (HiveMQ), MongoDB Atlas, AWS S3
+PlantMind AI addresses the challenges of maintaining optimal plant-growing conditions while managing water, electricity, and fertilizer consumption.
 
-## ✨ Features
+The system continuously monitors environmental conditions, controls physical equipment, analyzes plant health and growth, and generates AI-powered recommendations within configurable operating budgets.
 
-### Environmental Monitoring
-- 🌡️ Air temperature and humidity (DHT22)
-- 💡 Light intensity monitoring (TEMT6000)
-- 🌿 Soil parameters: pH, EC, moisture, temperature, NPK (RS485 sensor)
-- 💧 Water flow rate and total consumption tracking
-- ⚡ Power consumption monitoring (PZEM-004T)
+A human-in-the-loop approval mechanism ensures that AI-generated recommendations cannot directly modify active control targets.
 
-### Intelligent Control
-- 🔥 **Heater Control**: PID-based temperature regulation
-- 💡 **LED Grow Lights**: PID-controlled brightness (2x strips)
-- 🌀 **Cooling Fan**: Variable speed control
-- 💦 **Water Pump**: Automated irrigation with hysteresis control
+## Key Features
 
-### Operation Modes
-- **Manual Mode**: Direct control via web dashboard
-- **Autonomous Mode**: PID controllers maintain optimal conditions
+### Autonomous Environmental Control
+
+- Real-time environmental sensor monitoring.
+- PID-based temperature and lighting regulation.
+- Hysteresis-based irrigation and fertilization.
+- Automatic and manual operation modes.
+- PWM-based actuator control.
+- Sensor failure handling and safety mechanisms.
+
+### AI-Powered Decision Making
+
+- LLM-based environmental optimization.
+- Analysis of historical sensor measurements.
+- Plant health and growth assessment.
+- Structured setpoint recommendations.
+- Confidence scores and recommendation explanations.
+- Safety validation of AI-generated outputs.
+
+### Resource and Budget Management
+
+- Water, electricity, and fertilizer consumption tracking.
+- Configurable operating budgets.
+- Resource cost calculation.
+- Budget-aware recommendation evaluation.
+- Safety-constrained recommendation adjustments.
+- Human approval before applying changes.
+
+### Computer Vision
+
+- Multi-camera image acquisition.
+- Plant growth measurements.
+- Historical growth tracking.
+- Plant health and disease assessment through Plant.id.
+- Cloud-based image storage.
 
 ### Web Dashboard
-- 📊 Real-time sensor data display (auto-refresh every 3s)
-- 🎛️ Power control sliders (0-100% for all actuators)
-- 🔄 Mode switching (Manual/Autonomous)
-- 📱 Responsive design for mobile access
 
-### Cloud Features
-- 📤 MQTT telemetry to HiveMQ Cloud
-- 💾 Historical data storage in MongoDB Atlas
-- 📸 Plant image storage in AWS S3
-- 🔐 Secure encrypted connections (TLS)
+- Responsive React-based user interface.
+- Real-time environmental monitoring.
+- Interactive actuator controls.
+- Resource consumption and cost visualization.
+- Plant health and growth analytics.
+- AI recommendations and budget decisions.
+- Recommendation approval and rejection.
+- Live camera views.
 
-## 🏗️ System Architecture
+## System Architecture
 
+PlantMind AI implements a hierarchical three-layer feedback architecture.
+
+```mermaid
+flowchart TD
+    S[Environmental Sensors] --> L1
+
+    subgraph Control["Layer 1 - Real-Time Control"]
+        L1[Sensor Processing]
+        L1 --> C[PID and Hysteresis Controllers]
+        C --> ESP[ESP32 Controller]
+        ESP --> A[Actuators]
+    end
+
+    A --> E[Greenhouse Environment]
+    E --> S
+
+    L1 --> DB[(MongoDB Atlas)]
+
+    CAM[USB Cameras] --> CV[Plant Health and Growth Analysis]
+    CAM --> S3[AWS S3]
+
+    CV --> L2
+    DB --> L2
+
+    subgraph Intelligence["Layer 2 - AI Advisory"]
+        L2[AI Advisor]
+        L2 --> V[Safety Validation]
+    end
+
+    V --> L3
+
+    R[Resource Consumption] --> L3
+    B[Budget Configuration] --> L3
+
+    subgraph Management["Layer 3 - Budget Management"]
+        L3[Budget Manager]
+        L3 --> D[Budget Decision]
+    end
+
+    D --> H{Human Approval}
+
+    H -->|Approved| SP[Update Active Setpoints]
+    H -->|Rejected| K[Keep Current Setpoints]
+
+    SP --> C
+
+    UI[React Dashboard] <-->|REST API| API[Flask Backend]
+    API --> L1
+    API --> DB
+    D --> API
+    UI --> H
 ```
-┌─────────────────────────────────────────────────────────┐
-│              Raspberry Pi 5 (Backend)                   │
-│                                                         │
-│  ┌─────────────────────────────────────────────────┐  │
-│  │  Flask Server (Port 5000)                       │  │
-│  │  • REST API                                     │  │
-│  │  • PID Control Loops                            │  │
-│  │  • MQTT Publisher/Subscriber                    │  │
-│  └─────────────────────────────────────────────────┘  │
-│           │              │              │              │
-└───────────┼──────────────┼──────────────┼──────────────┘
-            │              │              │
-    ┌───────▼──────┐   ┌──▼───────┐  ┌──▼──────────┐
-    │   Sensors    │   │  ESP32   │  │ Cloud       │
-    │   (GPIO/I2C/ │   │(I2C 0x30)│  │ Services    │
-    │    UART)     │   │          │  │ • HiveMQ    │
-    └──────────────┘   └──┬───────┘  │ • MongoDB   │
-                          │          │ • AWS S3    │
-                    ┌─────▼─────┐    └─────────────┘
-                    │ Actuators │
-                    │ (PWM)     │
-                    └───────────┘
 
-    ┌─────────────────────────────────────────────────┐
-    │     React Frontend (Port 3000)                  │
-    │     • Dashboard                                 │
-    │     • Real-time monitoring                      │
-    │     • Manual controls                           │
-    └─────────────────────────────────────────────────┘
+### Layer 1 - Real-Time Control
+
+Maintains the currently approved environmental setpoints using continuous sensor measurements and classical control algorithms.
+
+This layer operates independently of AI and external cloud services, allowing essential greenhouse control to continue during service outages.
+
+### Layer 2 - AI Advisory
+
+Analyzes:
+
+- Current environmental measurements.
+- Historical sensor statistics.
+- Active environmental setpoints.
+- Plant health assessment.
+- Plant growth measurements.
+- Resource consumption.
+
+The AI Advisor generates structured recommendations containing suggested changes, reasoning, and confidence scores.
+
+Recommendations are validated against predefined safety constraints before being forwarded for budget evaluation.
+
+### Layer 3 - Budget Management
+
+Evaluates AI recommendations against operating costs, resource availability, and safety constraints.
+
+Supported decisions:
+
+| Decision | Description |
+| --- | --- |
+| APPROVE | Accept the proposed recommendation for human review |
+| MODIFY | Adjust the recommendation to respect budget constraints |
+| BLOCK | Prevent invalid or outdated recommendations |
+| ALERT_ONLY | Notify the user when safe cost reductions are unavailable |
+
+Approved recommendations are applied only after explicit human confirmation.
+
+## Technical Stack
+
+| Category | Technologies |
+| --- | --- |
+| Programming | Python, JavaScript, C/C++ |
+| Frontend | React, HTML, CSS |
+| Backend | Flask, REST API |
+| Database | MongoDB Atlas |
+| Cloud Storage | AWS S3 |
+| Artificial Intelligence | OpenAI API, LLM-based recommendations |
+| Computer Vision | Image-based plant growth analysis |
+| Plant Health | Plant.id API |
+| Messaging | MQTT, HiveMQ |
+| Hardware | Raspberry Pi 5, ESP32 |
+| Communication | I2C, UART, RS485, GPIO |
+| Control Algorithms | PID, Hysteresis, PWM |
+| Notifications | Gmail SMTP |
+| Version Control | Git, GitHub |
+
+## Hardware Components
+
+- Raspberry Pi 5 as the main controller and backend server.
+- ESP32 as the dedicated actuator controller.
+- Air temperature and humidity sensors.
+- Soil moisture, temperature, pH, and EC sensors.
+- Light intensity sensors.
+- Water flow sensors.
+- Electricity consumption monitoring.
+- Three USB cameras.
+- LED grow lights.
+- Heating and ventilation systems.
+- Water and fertilizer pumps.
+
+## Backend and API
+
+The Flask backend coordinates sensor acquisition, actuator control, historical data storage, AI recommendations, budget evaluation, and communication with external services.
+
+Representative API endpoints:
+
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| GET | `/api/sensors` | Retrieve sensor measurements |
+| GET | `/api/actuators` | Retrieve actuator states |
+| POST | `/api/actuators/{device}` | Control a specific actuator |
+| GET | `/api/operation_mode` | Retrieve current operation mode |
+| POST | `/api/operation_mode` | Update operation mode |
+| GET | `/api/setpoints` | Retrieve active setpoints |
+| POST | `/api/setpoints` | Update setpoints |
+
+Additional interfaces support plant health analysis, image capture, growth measurements, AI recommendations, and budget management.
+
+## Safety and Reliability
+
+- Validation of sensor measurements.
+- Safe handling of missing or invalid readings.
+- Pump shutdown during system initialization.
+- Safety limits on AI-generated recommendations.
+- Rejection of outdated recommendations.
+- Hardware initialization retry mechanisms.
+- Exception handling for external services.
+- Separation of real-time control from cloud-dependent components.
+- Human-in-the-loop approval for higher-level decisions.
+
+## System Validation
+
+The system was evaluated using:
+
+- Automated software and regression testing.
+- Hardware-in-the-loop testing.
+- Controlled fault injection.
+- Functional testing of the three control layers.
+- Safety and recommendation validation.
+- Historical greenhouse data analysis.
+
+Validated scenarios included:
+
+- Automatic ventilation in response to excessive temperature.
+- AI-generated recommendations based on soil conditions.
+- Rejection of stale AI recommendations.
+- Repeated image acquisition and plant growth measurement.
+
+During the final monitored plant cycle, nine growth measurements were recorded between June 20 and June 29, 2026.
+
+The results validated the growth-monitoring pipeline while identifying measurement consistency as an area for further improvement.
+
+## Repository Structure
+
+```text
+PlantMindAi/
+├── Backend/
+├── Frontend/
+├── plant-growth-calculator/
+├── EXPLAIN_THE_PROJECT.md
+├── HOW_TO_RUN.md
+├── AGENT.md
+├── .gitignore
+└── README.md
 ```
 
-## 🔧 Hardware Requirements
+## Getting Started
 
-### Main Controller
-- **Raspberry Pi 5** (8GB RAM recommended)
-- microSD card (32GB minimum)
-- Power supply (5V, 5A USB-C)
+Clone the repository:
 
-### Microcontroller
-- **ESP32** Development Board
-- Connected via I2C (address: 0x30)
-
-### Sensors
-- **DHT22**: Air temperature & humidity (GPIO 26)
-- **TEMT6000**: Light intensity (ADS1115 channel 1)
-- **VEML7700**: Alternative light sensor (I2C)
-- **NPKPHCTH-S**: 7-in-1 soil sensor (RS485, /dev/ttyAMA0)
-- **YF-S201**: Water flow sensor (GPIO 12)
-- **PZEM-004T**: AC power meter (UART, /dev/ttyAMA1)
-- **ADS1115**: 16-bit ADC (I2C)
-
-### Actuators
-- 2× UV LED grow light strips (PWM controlled)
-- 50W heater with integrated fan
-- Cooling fan (12V DC)
-- Water pump (240L/h)
-- 2× MOSFET modules (IRF540, 4 channels each)
-
-### Additional Hardware
-- Camera modules (2× Raspberry Pi Camera)
-- RS485 to UART converter (MAX13487)
-- Breadboard and jumper wires
-- 12V/5V power supplies
-
-## 💻 Software Requirements
-
-### Backend (Raspberry Pi)
-- Python 3.11+
-- Flask web framework
-- Libraries:
-  - `adafruit-circuitpython-dht`
-  - `adafruit-circuitpython-ads1x15`
-  - `paho-mqtt`
-  - `pymongo`
-  - `boto3`
-  - `simple-pid`
-  - `flask-cors`
-  - `pyserial`
-
-### Frontend
-- Node.js 16+ and npm
-- React 18.2.0
-- Modern web browser
-
-### Cloud Services
-- HiveMQ Cloud MQTT broker
-- MongoDB Atlas cluster
-- AWS account with S3 bucket
-
-## 📥 Installation
-
-### 1. Clone Repository
 ```bash
-git clone https://github.com/yourusername/greenhouse-automation.git
-cd greenhouse-automation
+git clone https://github.com/AhmdBdarnh/PlantMindAi.git
+cd PlantMindAi
 ```
 
-### 2. Backend Setup (Raspberry Pi)
-```bash
-# Navigate to backend directory
-cd AboriaGreenHouse
+For hardware configuration, dependency installation, and execution instructions, refer to:
 
-# Create virtual environment
-python3 -m venv envGreenHouse
-source envGreenHouse/bin/activate
+- [Setup and Execution Guide](HOW_TO_RUN.md)
+- [Detailed Project Explanation](EXPLAIN_THE_PROJECT.md)
 
-# Install dependencies
-pip install -r docs/requirements.txt
+Full system operation requires the corresponding greenhouse hardware and configured external services.
 
-# Configure credentials (edit with your details)
-# - MQTT: mqtt_handler.py line 27
-# - MongoDB: mongo_db_handler.py line 31
-# - AWS: Run 'aws configure'
-```
+Never commit API keys, database credentials, or other sensitive configuration values to the repository.
 
-### 3. Frontend Setup
-```bash
-# Navigate to frontend directory
-cd GreenHouseFrontend
+## Project Limitations
 
-# Install dependencies
-npm install
+- The system was developed and evaluated using lettuce as the representative plant type.
+- Some AI and cloud-based features require internet connectivity.
+- Computer vision measurements can be affected by lighting and segmentation conditions.
+- Some cultivation activities remain manual.
 
-# Start development server
-npm start
-```
+## Personal Contribution — Ahmad Badarne
 
-### 4. Hardware Setup
-- Connect sensors according to pin assignments (see docs/hardware.txt)
-- Upload ESP32 firmware for PWM control
-- Enable I2C and Camera interfaces on Raspberry Pi:
-  ```bash
-  sudo raspi-config
-  # Interface Options → I2C → Enable
-  # Interface Options → Camera → Enable
-  ```
+### Layer 1 — Real-Time Environmental Control
 
-### 5. Start Backend
-```bash
-cd AboriaGreenHouse
-source envGreenHouse/bin/activate
-python3 app.py
-```
+- Developed and maintained Python-based autonomous environmental control logic.
+- Implemented PID-based temperature and lighting regulation.
+- Developed hysteresis-based irrigation and fertilization control with graduated activation pulses and absorption intervals.
+- Integrated environmental sensor readings with actuator control through Raspberry Pi and ESP32.
+- Implemented safety mechanisms to prevent unsafe actuator operations and handle invalid sensor readings.
 
-## 🚀 Usage
+### Layer 2 — AI Advisory and External API Integration
 
-### Access Dashboard
-Open browser and navigate to:
-```
-http://localhost:3000
-```
+- Integrated the Plant.id API for image-based plant health and disease assessment.
+- Developed backend workflows for transmitting captured plant images to external analysis services and processing their responses.
+- Integrated the OpenAI API to generate intelligent environmental setpoint recommendations.
+- Prepared structured AI inputs combining real-time sensor readings, 24-hour environmental statistics, active setpoints, plant health results, growth measurements, and resource consumption.
+- Integrated AI-generated recommendations into the greenhouse's layered decision-making architecture.
+- Supported a human-in-the-loop workflow to ensure AI recommendations are reviewed before being applied to physical hardware.
 
-### Dashboard Features
 
-#### Status Bar
-- **Last Update**: Shows timestamp of last data refresh
-- **Auto-Refresh**: Toggle automatic updates (every 3 seconds)
-- **Refresh Now**: Manual refresh button
+## Project Team
 
-#### Operation Modes
-- **Manual Mode**: Control actuators directly via dashboard
-- **Autonomous Mode**: PID controllers maintain setpoints
+Final-year development team:
 
-#### Sensor Monitoring
-Real-time display of:
-- Air temperature/humidity
-- Light intensity
-- Soil conditions (pH, EC, moisture, temperature)
-- Water usage
-- Power consumption
+- Ahmad Badarne
+- Ibraheem Abo Raya
+- Hade Bayaa
 
-#### Actuator Control
-- **Power Sliders**: Adjust power from 0-100%
-  - Heater: Temperature control
-  - Lights: Brightness adjustment
-  - Fan: Speed control
-  - Pump: Flow rate control
-- **Quick Controls**: ON/OFF buttons (50%/0%)
+### Academic Supervisors
 
-### API Endpoints
+- Dr. Amit Resh
+- Dr. Yigal Hoffner
 
-#### Sensors
-- `GET /api/sensors` - Get all sensor readings
+### Academic Institution
 
-#### Actuators
-- `GET /api/actuators` - Get actuator states
-- `POST /api/actuators/heater` - Control heater
-  ```json
-  { "state": "on" }  // or "off"
-  { "duty_cycle": 2048 }  // 0-4095
-  ```
-- `POST /api/actuators/light` - Control lights
-- `POST /api/actuators/fan` - Control fan
-- `POST /api/actuators/water_pump` - Control pump
+Shenkar College of Engineering, Design and Art
 
-#### Operation Mode
-- `GET /api/operation_mode` - Get current mode
-- `POST /api/operation_mode` - Set mode
-  ```json
-  { "mode": "manual" }  // or "autonomous"
-  ```
+Department of Software Engineering
 
-#### Camera
-- `GET /video_c1` - Camera 1 stream
-- `GET /video_c2` - Camera 2 stream
-
-## ⚙️ Configuration
-
-### PID Controller Tuning
-Edit `app.py` to adjust PID parameters:
-
-```python
-# Temperature Control (lines 265-267)
-KP_TEMP = 1034.05
-KI_TEMP = 1.52
-KD_TEMP = 0.0
-
-# Light Control (lines ~400-402)
-KP_LIGHT = 20
-KI_LIGHT = 7.5
-KD_LIGHT = 0.1
-```
-
-### Setpoints
-Default setpoints in `setpoints.py`:
-- Temperature: 25°C
-- Light Intensity: 1000 Lux
-- Soil Moisture: 50%
-
-### Auto-Refresh Interval
-Edit `GreenHouseFrontend/src/App.js` line 162:
-```javascript
-}, 3000); // Change to desired milliseconds
-```
-
-## 🔐 Security Notes
-
-- **Never commit credentials** to git
-- Use environment variables for sensitive data
-- Enable HTTPS for production deployments
-- Implement authentication for remote access
-- Keep firmware and software updated
-
-## 📊 Data Storage
-
-### Local Storage
-- Water consumption: `consumption/water_amount.txt`
-- Logs: Console output
-
-### MongoDB Collections
-- `sensors_data`: Time-series sensor readings
-- `actuators_data`: Actuator state history
-- `resources`: Energy and water consumption
-- `plant_images`: Image metadata
-
-### MQTT Topics
-- Publish: `env_monitoring_system/sensors/*`
-- Subscribe: `env_monitoring_system/actuators/*/dc`
-- Setpoints: `loops/setpoints/*`
-
-## 🤝 Contributing
-
-Contributions welcome! Please:
-1. Fork the repository
-2. Create a feature branch
-3. Commit your changes
-4. Push to the branch
-5. Create a Pull Request
-
-## 📄 License
-
-This project is licensed under the MIT License - see LICENSE file for details.
-
-## 👨‍💻 Author
-
-**Mohamad Aboria**
-- GitHub: [@mohamadaboria](https://github.com/mohamadaboria)
-
-## 🙏 Acknowledgments
-
-- Adafruit for sensor libraries
-- HiveMQ for MQTT broker
-- MongoDB for database services
-- AWS for cloud storage
-
-## 📞 Support
-
-For issues and questions:
-- Open an issue on GitHub
-- Check documentation in `/docs` folder
+B.Sc. Final-Year Project | 2026
 
 ---
 
-**Built with ❤️ for sustainable agriculture**
-# PlantMind AI
+PlantMind AI demonstrates the integration of full-stack software engineering, embedded systems, cloud services, and responsible artificial intelligence to solve a real-world agricultural problem.
