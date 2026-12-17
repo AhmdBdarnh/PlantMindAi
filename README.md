@@ -66,6 +66,26 @@ A human-in-the-loop approval mechanism ensures that AI-generated recommendations
 - Recommendation approval and rejection.
 - Live camera views.
 
+## Project Gallery
+
+Actual screenshots from the final project documentation (Figures 13–20).
+
+| Main Dashboard | Environmental Monitoring |
+| --- | --- |
+| ![Main Dashboard](./screenshots/dashboard.png) | ![Environmental Monitoring](./screenshots/environment.png) |
+
+| Actuator Control | Resource Consumption |
+| --- | --- |
+| ![Actuator Control](./screenshots/actuator-control.png) | ![Resource Consumption](./screenshots/resource-consumption.png) |
+
+| Plant Growth Statistics | Plant Growth Photos |
+| --- | --- |
+| ![Plant Growth Statistics](./screenshots/plant-growth.png) | ![Plant Growth Photos](./screenshots/plant-growth-photos.png) |
+
+| AI Setpoint Advisor | Budget Manager |
+| --- | --- |
+| ![AI Setpoint Advisor](./screenshots/ai-advisor.png) | ![Budget Manager](./screenshots/budget-manager.png) |
+
 ## System Architecture
 
 PlantMind AI implements a hierarchical three-layer feedback architecture.
