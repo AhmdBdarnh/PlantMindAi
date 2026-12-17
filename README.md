@@ -70,56 +70,9 @@ A human-in-the-loop approval mechanism ensures that AI-generated recommendations
 
 PlantMind AI implements a hierarchical three-layer feedback architecture.
 
-```mermaid
-flowchart TD
-    S[Environmental Sensors] --> L1
+![PlantMind AI Three-Layer Architecture](./system-architecture.jpg)
 
-    subgraph Control["Layer 1 - Real-Time Control"]
-        L1[Sensor Processing]
-        L1 --> C[PID and Hysteresis Controllers]
-        C --> ESP[ESP32 Controller]
-        ESP --> A[Actuators]
-    end
-
-    A --> E[Greenhouse Environment]
-    E --> S
-
-    L1 --> DB[(MongoDB Atlas)]
-
-    CAM[USB Cameras] --> CV[Plant Health and Growth Analysis]
-    CAM --> S3[AWS S3]
-
-    CV --> L2
-    DB --> L2
-
-    subgraph Intelligence["Layer 2 - AI Advisory"]
-        L2[AI Advisor]
-        L2 --> V[Safety Validation]
-    end
-
-    V --> L3
-
-    R[Resource Consumption] --> L3
-    B[Budget Configuration] --> L3
-
-    subgraph Management["Layer 3 - Budget Management"]
-        L3[Budget Manager]
-        L3 --> D[Budget Decision]
-    end
-
-    D --> H{Human Approval}
-
-    H -->|Approved| SP[Update Active Setpoints]
-    H -->|Rejected| K[Keep Current Setpoints]
-
-    SP --> C
-
-    UI[React Dashboard] <-->|REST API| API[Flask Backend]
-    API --> L1
-    API --> DB
-    D --> API
-    UI --> H
-```
+*Figure 1. Internal representation of the PlantMind AI three-layer architecture.*
 
 ### Layer 1 - Real-Time Control
 
