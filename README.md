@@ -68,7 +68,7 @@ A human-in-the-loop approval mechanism ensures that AI-generated recommendations
 
 ## Project Gallery
 
-Actual screenshots from the final project documentation (Figures 13–20).
+Actual screenshots from the final project documentation.
 
 | Main Dashboard | Environmental Monitoring |
 | --- | --- |
