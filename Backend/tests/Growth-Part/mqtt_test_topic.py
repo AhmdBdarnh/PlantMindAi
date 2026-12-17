@@ -31,7 +31,7 @@ class MongoDBHandler:
             self.__client.admin.command('ping')
             print("Pinged your deployment. You successfully connected to MongoDB!")
         except Exception as e:
-            print(e)
+            print(type(e).__name__)
 
         self.__db = self.__client[db_name]
         self.__pi_data_map = {} # maps keys to their respective collection
@@ -64,7 +64,7 @@ class MongoDBHandler:
             cursor = self.__db[collection].find().sort("timestamp", pymongo.DESCENDING).limit(limit)
             return list(cursor)
         except Exception as e:
-            print(f"Error retrieving latest documents: {e}")
+            print(f"Error retrieving latest documents: {type(e).__name__}")
             return []
 
     def insert_plant_growth_data(self, key, plant_growth_data = None):
@@ -77,7 +77,7 @@ class MongoDBHandler:
             self.__pi_data_map[key]['collection'].insert_one(self.__pi_data_map[key]['fields'])
             return True
         except Exception as e:
-            print(f"Error inserting plant growth data: {e}")
+            print(f"Error inserting plant growth data: {type(e).__name__}")
             return False
         
         
@@ -88,7 +88,7 @@ class MongoDBHandler:
                 return doc
             return None
         except Exception as e:
-            print(f"Error retrieving latest document: {e}")
+            print(f"Error retrieving latest document: {type(e).__name__}")
             return None
 
     def close_connection(self):
@@ -96,7 +96,7 @@ class MongoDBHandler:
             self.__client.close()
             return True
         except Exception as e:
-            print(f"Error closing connection: {e}")
+            print(f"Error closing connection: {type(e).__name__}")
             return False
 
 # initialize the mongo db handler
@@ -126,7 +126,7 @@ def push_data_to_mongo(json_data = None):
         print("Data inserted into MongoDB successfully.")
         return True
     except Exception as e:
-        print(f"Error inserting data into MongoDB: {e}")
+        print(f"Error inserting data into MongoDB: {type(e).__name__}")
         return False
 
 
@@ -137,7 +137,7 @@ def on_message(client, userdata, message):
     try:
         topic = message.topic
         payload = message.payload.decode("utf-8")
-        print(f"Received message '{payload}' on topic '{topic}'")
+        print(f"Received message on topic '{topic}'")
         if topic == "test/plant_growth":
             try:
                 json_data = json.loads(payload)    
@@ -151,11 +151,11 @@ def on_message(client, userdata, message):
                 else:
                     print("Failed to push data to MongoDB.")
             except json.JSONDecodeError:
-                print(f"Error decoding JSON payload: {payload} for topic: {topic}")
+                print(f"Error decoding JSON payload for topic: {topic}")
         else:
-            print(f"Unhandled topic: {topic} with payload: {payload}")
+            print(f"Unhandled topic: {topic}")
     except Exception as e:
-        print(f"Error processing message: {e} for topic: {message.topic}")
+        print(f"Error processing message: {type(e).__name__} for topic: {message.topic}")
 
 
 try:
@@ -167,7 +167,7 @@ try:
     mqtt_client.connect(HOST, PORT)
     mqtt_client.loop_start()
 except Exception as e:
-    print(f"Error connecting to MQTT broker: {e}")
+    print(f"Error connecting to MQTT broker: {type(e).__name__}")
     exit(1)
 
 
@@ -181,5 +181,5 @@ while True:
         print("Exiting...")
         break
     except Exception as e:
-        print(f"Error: {e}")
+        print(f"Error: {type(e).__name__}")
         break

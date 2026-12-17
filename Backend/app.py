@@ -4,8 +4,10 @@ app.py — PlantMind AI entry point.
 Initialises all hardware objects, wires up modules, and starts background threads.
 Business logic lives in the imported modules; this file is intentionally thin.
 """
+from pathlib import Path
 from dotenv import load_dotenv
-load_dotenv()
+
+load_dotenv(Path(__file__).resolve().parent / ".env")
 
 import datetime
 import logging
@@ -83,6 +85,7 @@ from utils.utils import _CUSTOM_PRINT_FUNC, set_serial_log_enabled
 
 # ── External services ─────────────────────────────────────────────────────────
 
+plant_health_checker = PlantHealthChecker()
 mqtt_handler = MqttHandler(MQTT_HOST, MQTT_PORT, MQTT_USER, MQTT_PASS)
 mongo_db_handler = MongoDBHandler(MONGO_URI, MONGO_DB_NAME)
 
@@ -238,7 +241,6 @@ mongo_db_handler.create_collection("plant_images",   "plant image",  {"_id": "",
 # ── Other singletons ──────────────────────────────────────────────────────────
 
 s3_handler           = S3Handler(AWS_S3_BUCKET, AWS_REGION)
-plant_health_checker = PlantHealthChecker()
 camera               = GH_Camera()
 
 # ── Growth metrics init ───────────────────────────────────────────────────────

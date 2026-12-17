@@ -6,7 +6,7 @@ Does NOT require MongoDB, sensors, or the full backend to be running.
 Injects test data directly into the budget gate and prints structured decisions.
 
 Usage:
-    cd /home/mohamadaboria/Desktop/PlantMind\ AI/NewProject/Backend
+    cd /home/mohamadaboria/Desktop/"PlantMind AI"/NewProject/Backend
     python test_layer3_budget.py
 
 Test 1 — Water at 80% sub-budget (0.4 ₪ / 0.5 ₪ limit)

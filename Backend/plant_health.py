@@ -48,11 +48,12 @@ class PlantHealthChecker:
                 headers=headers,
                 params=params,
                 timeout=30,
+                allow_redirects=False,
             )
         except requests.exceptions.Timeout:
             return {"success": False, "error": "Request timed out"}
-        except Exception as e:
-            return {"success": False, "error": str(e)}
+        except Exception:
+            return {"success": False, "error": "Plant health request failed"}
 
         if response.status_code == 201:
             return self._parse_result(response.json())
@@ -61,7 +62,7 @@ class PlantHealthChecker:
         elif response.status_code == 429:
             return {"success": False, "error": "Out of credits"}
         else:
-            return {"success": False, "error": f"API error {response.status_code}: {response.text}"}
+            return {"success": False, "error": f"API error {response.status_code}"}
 
     def _parse_result(self, data: dict) -> dict:
         result = data.get("result", {})
@@ -129,9 +130,9 @@ class PlantHealthChecker:
                 url = s3_handler.upload_bytes(img_bytes, key)
                 if url:
                     s3_urls.append(url)
-                    _CUSTOM_PRINT_FUNC(f"[PlantHealth] Camera {i + 1} uploaded → {url}")
+                    _CUSTOM_PRINT_FUNC(f"[PlantHealth] Camera {i + 1} uploaded")
             except Exception as e:
-                _CUSTOM_PRINT_FUNC(f"[PlantHealth] S3 upload error camera {i + 1}: {e}")
+                _CUSTOM_PRINT_FUNC(f"[PlantHealth] S3 upload error camera {i + 1}: {type(e).__name__}")
 
         result = self.check_health(images_b64)
         result['s3_urls'] = s3_urls

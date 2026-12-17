@@ -16,17 +16,15 @@ import telegram_alerts as ta
 def main():
     print("── Email alert config ─────────────────────────────")
     print(f"  SMTP_HOST     : {ta.SMTP_HOST}:{ta.SMTP_PORT}")
-    print(f"  FROM (sender) : {ta.ALERT_EMAIL_FROM or '(empty!)'}")
-    print(f"  TO (recipient): {ta.ALERT_EMAIL_TO or '(empty!)'}")
-    print(f"  App password  : {'set (' + str(len(ta.ALERT_EMAIL_APP_PASSWORD)) + ' chars)' if ta.ALERT_EMAIL_APP_PASSWORD else '(empty!)'}")
-    print(f"  EMAIL_ENABLED : {ta.EMAIL_ENABLED}")
-    print("───────────────────────────────────────────────────")
+    print(f"  Sender configured: {bool(ta.ALERT_EMAIL_FROM)}")
+    print(f"  Recipient configured: {bool(ta.ALERT_EMAIL_TO)}")
+    print(f"  Password configured: {bool(ta.ALERT_EMAIL_APP_PASSWORD)}")
 
     if not ta.EMAIL_ENABLED:
-        print("\n✗ Email is DISABLED — set ALERT_EMAIL_FROM and ALERT_EMAIL_APP_PASSWORD in .env.")
+        print("\n✗ Email is DISABLED — set ALERT_EMAIL_FROM, ALERT_EMAIL_TO and ALERT_EMAIL_APP_PASSWORD in .env.")
         return
 
-    print(f"\nSending a test email to {ta.ALERT_EMAIL_TO} ...\n")
+    print("\nSending a test email ...\n")
 
     subject = ta._build_subject("Email Test", "INFO")
     body    = ta._build_message(
@@ -45,8 +43,8 @@ def main():
     ta._send_email_safe(subject, body, "INFO", "Email Test")
 
     print("\nIf you saw a line starting with '[Email] Sent' above → PASS. "
-          "Check the inbox (and Spam) of", ta.ALERT_EMAIL_TO)
-    print("If you saw '[Email] ERROR' → read the message; it is the exact SMTP failure reason.")
+          "Check the recipient inbox and spam folder.")
+    print("If you saw '[Email] ERROR' → check the SMTP settings and error type.")
 
 
 if __name__ == "__main__":

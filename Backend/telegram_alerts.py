@@ -19,6 +19,7 @@ All logic is here — other files only call the helper functions.
 import os
 import time
 import smtplib
+import ssl
 import threading
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
@@ -29,7 +30,7 @@ from datetime import datetime
 SMTP_HOST                = os.getenv('SMTP_HOST', 'smtp.gmail.com')
 SMTP_PORT                = int(os.getenv('SMTP_PORT', '587'))
 ALERT_EMAIL_FROM         = os.getenv('ALERT_EMAIL_FROM', '').strip()
-# Gmail shows App Passwords grouped with spaces (e.g. "REDACTED");
+# Gmail shows App Passwords grouped with spaces;
 # strip all whitespace so login works whether or not the spaces are kept.
 ALERT_EMAIL_APP_PASSWORD = os.getenv('ALERT_EMAIL_APP_PASSWORD', '').replace(' ', '')
 ALERT_EMAIL_TO = os.getenv('ALERT_EMAIL_TO', '').strip()
@@ -108,8 +109,8 @@ def send_telegram_alert(
             print(f"[Notifications] sensor alert skipped: {_ntf_err}")
 
     if not EMAIL_ENABLED:
-        print(f"[Email] DISABLED (set ALERT_EMAIL_FROM + ALERT_EMAIL_APP_PASSWORD in .env). "
-              f"Would send [{severity}] {title}: {message}")
+        print(f"[Email] DISABLED (set ALERT_EMAIL_FROM + ALERT_EMAIL_APP_PASSWORD + ALERT_EMAIL_TO in .env). "
+              f"Skipped [{severity}] alert")
         return False
 
     alert_key = f"{title}|{component or ''}"
@@ -158,14 +159,14 @@ def _send_email_safe(subject: str, body: str, severity: str, title: str) -> None
 
         with smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=20) as server:
             server.ehlo()
-            server.starttls()
+            server.starttls(context=ssl.create_default_context())
             server.ehlo()
             server.login(ALERT_EMAIL_FROM, ALERT_EMAIL_APP_PASSWORD)
             server.sendmail(ALERT_EMAIL_FROM, [ALERT_EMAIL_TO], msg.as_string())
 
-        print(f"[Email] Sent [{severity}] {title} → {ALERT_EMAIL_TO}")
+        print(f"[Email] Sent [{severity}] {title}")
     except Exception as e:
-        print(f"[Email] ERROR (backend continues): {e}")
+        print(f"[Email] ERROR (backend continues): {type(e).__name__}")
 
 
 def _build_subject(title: str, severity: str) -> str:

@@ -3,10 +3,17 @@ import paho.mqtt.client as mqttClient
 from paho import mqtt
 import datetime
 
-HOST = "smartgreen-884cb6eb.a03.euc1.aws.hivemq.cloud"
-PORT = 8883
-USERNAME = "REDACTED"
-PASSWORD = "REDACTED"
+import os
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+load_dotenv(Path(__file__).resolve().parents[1] / ".env")
+
+HOST = os.environ["TEST_MQTT_HOST"]
+PORT = int(os.getenv("TEST_MQTT_PORT", "8883"))
+USERNAME = os.environ["TEST_MQTT_USER"]
+PASSWORD = os.environ["TEST_MQTT_PASS"]
 
 
 def on_connect(client, userdata, flags, rc, properties=None):
@@ -20,14 +27,14 @@ def on_message(client, userdata, message):
     try:
         topic = message.topic
         payload = message.payload.decode("utf-8")
-        print(f"Received message on topic '{topic}': {payload}")
+        print(f"Received message on topic '{topic}'")
         
         # Process the message as needed
         # For example, you can parse JSON if the payload is in JSON format
         # data = json.loads(payload)
         
     except Exception as e:
-        print(f"Error processing message: {e}")
+        print(f"Error processing message: {type(e).__name__}")
 
 
 try:
@@ -39,7 +46,7 @@ try:
     mqtt_client.connect(HOST, PORT)
     mqtt_client.loop_start()
 except Exception as e:
-    print(f"Error connecting to MQTT broker: {e}")
+    print(f"Error connecting to MQTT broker: {type(e).__name__}")
     exit(1)
 
 
@@ -75,5 +82,5 @@ while True:
         print("Exiting...")
         break
     except Exception as e:
-        print(f"Error: {e}")
+        print(f"Error: {type(e).__name__}")
         break

@@ -13,7 +13,7 @@ class MongoDBHandler:
             self.__client.admin.command('ping')
             _CUSTOM_PRINT_FUNC("Pinged your deployment. You successfully connected to MongoDB!")
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(e)
+            _CUSTOM_PRINT_FUNC(type(e).__name__)
 
         self.__db = self.__client[db_name]
         self.__pi_data_map = {} # maps keys to their respective collection
@@ -63,7 +63,7 @@ class MongoDBHandler:
             self.__pi_data_map[key]['collection'].insert_one(self.__pi_data_map[key]['fields'])
             return True
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"Error inserting sensor data: {e}")
+            _CUSTOM_PRINT_FUNC(f"Error inserting sensor data: {type(e).__name__}")
             return False
 
     def insert_actuator_data(self, key, actuator_value):
@@ -76,7 +76,7 @@ class MongoDBHandler:
             self.__pi_data_map[key]['collection'].insert_one(self.__pi_data_map[key]['fields'])
             return True
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"Error inserting actuator data: {e}")
+            _CUSTOM_PRINT_FUNC(f"Error inserting actuator data: {type(e).__name__}")
             return False
 
     def upsert_actuator_data(self, key, actuator_value):
@@ -96,7 +96,7 @@ class MongoDBHandler:
             )
             return True
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"Error upserting actuator data: {e}")
+            _CUSTOM_PRINT_FUNC(f"Error upserting actuator data: {type(e).__name__}")
             return False
 
     def insert_image_data(self, key, image_path, cam_id = 0):
@@ -109,7 +109,7 @@ class MongoDBHandler:
             self.__pi_data_map[key]['collection'].insert_one(self.__pi_data_map[key]['fields'])
             return True
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"Error inserting image data: {e}")
+            _CUSTOM_PRINT_FUNC(f"Error inserting image data: {type(e).__name__}")
             return False
 
     def insert_resource_data(self, key, resource_value):
@@ -122,7 +122,7 @@ class MongoDBHandler:
             self.__pi_data_map[key]['collection'].insert_one(self.__pi_data_map[key]['fields'])
             return True
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"Error inserting resource data: {e}")
+            _CUSTOM_PRINT_FUNC(f"Error inserting resource data: {type(e).__name__}")
             return False
 
     def upsert_resource_data(self, key, resource_value, cost_nis=None):
@@ -147,21 +147,21 @@ class MongoDBHandler:
             )
             return True
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"Error upserting resource data: {e}")
+            _CUSTOM_PRINT_FUNC(f"Error upserting resource data: {type(e).__name__}")
             return False
 
     def get_data(self, key):
         try:
             return self.__pi_data_map[key]['collection'].find_one()
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"Error retrieving data: {e}")
+            _CUSTOM_PRINT_FUNC(f"Error retrieving data: {type(e).__name__}")
             return None
     
     def get_all_data(self, key):
         try:            
             return self.__pi_data_map[key]['collection'].find()
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"Error retrieving all data: {e}")
+            _CUSTOM_PRINT_FUNC(f"Error retrieving all data: {type(e).__name__}")
             return None
     
     def delete_data(self, key):
@@ -169,7 +169,7 @@ class MongoDBHandler:
             self.__pi_data_map[key]['collection'].delete_many({})
             return True
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"Error deleting data: {e}")
+            _CUSTOM_PRINT_FUNC(f"Error deleting data: {type(e).__name__}")
             return False
 
     def delete_all_data(self):
@@ -177,7 +177,7 @@ class MongoDBHandler:
             self.__db.drop()
             return True
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"Error deleting all data: {e}")
+            _CUSTOM_PRINT_FUNC(f"Error deleting all data: {type(e).__name__}")
             return False
 
     def clear_collection(self, collection_name: str):
@@ -187,7 +187,7 @@ class MongoDBHandler:
             _CUSTOM_PRINT_FUNC(f"[MongoDB] Cleared collection: {collection_name}")
             return True
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"[MongoDB] Error clearing {collection_name}: {e}")
+            _CUSTOM_PRINT_FUNC(f"[MongoDB] Error clearing {collection_name}: {type(e).__name__}")
             return False
 
     def get_latest_doc_where(self, collection: str, query: dict) -> dict:
@@ -197,7 +197,7 @@ class MongoDBHandler:
                 return doc
             return None
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"Error retrieving latest document: {e}")
+            _CUSTOM_PRINT_FUNC(f"Error retrieving latest document: {type(e).__name__}")
             return None
 
     def insert_capture_session(self, session_doc: dict) -> bool:
@@ -210,7 +210,7 @@ class MongoDBHandler:
             self.__db['capture_sessions'].insert_one(session_doc)
             return True
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"Error inserting capture session: {e}")
+            _CUSTOM_PRINT_FUNC(f"Error inserting capture session: {type(e).__name__}")
             return False
 
     def update_capture_session_health(self, session_id: str, health: dict) -> bool:
@@ -222,7 +222,7 @@ class MongoDBHandler:
             )
             return True
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"Error updating session health: {e}")
+            _CUSTOM_PRINT_FUNC(f"Error updating session health: {type(e).__name__}")
             return False
 
     def get_capture_sessions(self, limit: int = 20) -> list:
@@ -239,7 +239,7 @@ class MongoDBHandler:
             )
             return list(cursor)
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"Error fetching capture sessions: {e}")
+            _CUSTOM_PRINT_FUNC(f"Error fetching capture sessions: {type(e).__name__}")
             return []
 
     def upsert_state(self, key: str, value) -> bool:
@@ -252,7 +252,7 @@ class MongoDBHandler:
             )
             return True
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"Error upserting state '{key}': {e}")
+            _CUSTOM_PRINT_FUNC(f"Error upserting state '{key}': {type(e).__name__}")
             return False
 
     def get_state(self, key: str):
@@ -261,7 +261,7 @@ class MongoDBHandler:
             doc = self.__db['system_state'].find_one({'key': key})
             return doc['value'] if doc else None
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"Error getting state '{key}': {e}")
+            _CUSTOM_PRINT_FUNC(f"Error getting state '{key}': {type(e).__name__}")
             return None
 
     def insert_pump_log(self, pump_type: str, pulse_sec: float, duty_cycle: int,
@@ -280,7 +280,7 @@ class MongoDBHandler:
             })
             return True
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"Error inserting pump log: {e}")
+            _CUSTOM_PRINT_FUNC(f"Error inserting pump log: {type(e).__name__}")
             return False
 
     def get_pump_logs(self, limit: int = 50) -> list:
@@ -294,7 +294,7 @@ class MongoDBHandler:
             )
             return list(cursor)
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"Error fetching pump logs: {e}")
+            _CUSTOM_PRINT_FUNC(f"Error fetching pump logs: {type(e).__name__}")
             return []
 
     # ── Actuator session log (event-based, one open session per actuator) ────
@@ -364,7 +364,7 @@ class MongoDBHandler:
                 # OFF → OFF : nothing to do
             return True
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"Error recording actuator state: {e}")
+            _CUSTOM_PRINT_FUNC(f"Error recording actuator state: {type(e).__name__}")
             return False
 
     def get_actuator_events(self, limit: int = 60, actuator: str = None) -> list:
@@ -385,7 +385,7 @@ class MongoDBHandler:
             )
             return list(cursor)
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"Error fetching actuator events: {e}")
+            _CUSTOM_PRINT_FUNC(f"Error fetching actuator events: {type(e).__name__}")
             return []
 
     # ── Growth measurements ───────────────────────────────────────────────────
@@ -415,7 +415,7 @@ class MongoDBHandler:
             self.__db['growth_measurements'].insert_one(doc)
             return True
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"Error inserting growth measurement: {e}")
+            _CUSTOM_PRINT_FUNC(f"Error inserting growth measurement: {type(e).__name__}")
             return False
 
     def get_latest_growth_measurement(self, current_cycle_only: bool = True) -> dict:
@@ -432,7 +432,7 @@ class MongoDBHandler:
                 return doc
             return None
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"Error fetching latest growth measurement: {e}")
+            _CUSTOM_PRINT_FUNC(f"Error fetching latest growth measurement: {type(e).__name__}")
             return None
 
     def get_growth_history(self, limit: int = 50, current_cycle_only: bool = True) -> list:
@@ -447,7 +447,7 @@ class MongoDBHandler:
             )
             return list(cursor)
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"Error fetching growth history: {e}")
+            _CUSTOM_PRINT_FUNC(f"Error fetching growth history: {type(e).__name__}")
             return []
 
     def backfill_growth_cycle_ids(self) -> int:
@@ -471,7 +471,7 @@ class MongoDBHandler:
                 )
             return result.modified_count
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"Error backfilling growth cycle ids: {e}")
+            _CUSTOM_PRINT_FUNC(f"Error backfilling growth cycle ids: {type(e).__name__}")
             return 0
 
     # ── Plant health results ──────────────────────────────────────────────────
@@ -486,7 +486,7 @@ class MongoDBHandler:
             self.__db['plant_health_results'].insert_one(doc)
             return True
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"Error inserting plant health result: {e}")
+            _CUSTOM_PRINT_FUNC(f"Error inserting plant health result: {type(e).__name__}")
             return False
 
     def get_latest_plant_health_result(self) -> dict:
@@ -502,7 +502,7 @@ class MongoDBHandler:
                 return doc
             return None
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"Error fetching latest plant health result: {e}")
+            _CUSTOM_PRINT_FUNC(f"Error fetching latest plant health result: {type(e).__name__}")
             return None
 
     def get_plant_health_history(self, limit: int = 20) -> list:
@@ -516,7 +516,7 @@ class MongoDBHandler:
             )
             return list(cursor)
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"Error fetching plant health history: {e}")
+            _CUSTOM_PRINT_FUNC(f"Error fetching plant health history: {type(e).__name__}")
             return []
 
     # ── Sensor time-series history ────────────────────────────────────────────
@@ -566,7 +566,7 @@ class MongoDBHandler:
                 'unit':  unit,
             }
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"Error computing sensor stats for '{sensor_id}': {e}")
+            _CUSTOM_PRINT_FUNC(f"Error computing sensor stats for '{sensor_id}': {type(e).__name__}")
             return {'count': 0, 'avg': None, 'min': None, 'max': None, 'unit': ''}
 
     # ── AI setpoint recommendations ───────────────────────────────────────────
@@ -577,7 +577,7 @@ class MongoDBHandler:
             self.__db['ai_setpoint_recommendations'].insert_one(doc)
             return True
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"Error inserting AI recommendation: {e}")
+            _CUSTOM_PRINT_FUNC(f"Error inserting AI recommendation: {type(e).__name__}")
             return False
 
     def get_latest_ai_recommendation(self) -> dict:
@@ -593,7 +593,7 @@ class MongoDBHandler:
                 return doc
             return None
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"Error fetching latest AI recommendation: {e}")
+            _CUSTOM_PRINT_FUNC(f"Error fetching latest AI recommendation: {type(e).__name__}")
             return None
 
     def get_ai_recommendations(self, limit: int = 10) -> list:
@@ -607,7 +607,7 @@ class MongoDBHandler:
             )
             return list(cursor)
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"Error fetching AI recommendations: {e}")
+            _CUSTOM_PRINT_FUNC(f"Error fetching AI recommendations: {type(e).__name__}")
             return []
 
     def get_ai_recommendation_by_id(self, rec_id: str) -> dict:
@@ -620,7 +620,7 @@ class MongoDBHandler:
                 doc.pop('_id', None)
             return doc
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"Error fetching AI recommendation '{rec_id}': {e}")
+            _CUSTOM_PRINT_FUNC(f"Error fetching AI recommendation '{rec_id}': {type(e).__name__}")
             return None
 
     def update_ai_recommendation(self, rec_id: str, fields: dict) -> bool:
@@ -632,7 +632,7 @@ class MongoDBHandler:
             )
             return True
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"Error updating AI recommendation '{rec_id}': {e}")
+            _CUSTOM_PRINT_FUNC(f"Error updating AI recommendation '{rec_id}': {type(e).__name__}")
             return False
 
     # ── Daily cost baseline (Layer 3 Budget Gate) ────────────────────────────
@@ -657,7 +657,7 @@ class MongoDBHandler:
             )
             return True
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"[DailyCosts] Error resetting daily costs baseline: {e}")
+            _CUSTOM_PRINT_FUNC(f"[DailyCosts] Error resetting daily costs baseline: {type(e).__name__}")
             return False
 
     def get_today_costs(
@@ -854,7 +854,7 @@ class MongoDBHandler:
 
             return result[-days:]
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"Error building daily cost history: {e}")
+            _CUSTOM_PRINT_FUNC(f"Error building daily cost history: {type(e).__name__}")
             return []
 
     # ── Layer 3 — layer3_decisions ───────────────────────────────────────────
@@ -865,7 +865,7 @@ class MongoDBHandler:
             self.__db['layer3_decisions'].insert_one(doc)
             return True
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"[Layer3] Error inserting decision: {e}")
+            _CUSTOM_PRINT_FUNC(f"[Layer3] Error inserting decision: {type(e).__name__}")
             return False
 
     def get_latest_layer3_decision(self) -> dict:
@@ -881,7 +881,7 @@ class MongoDBHandler:
                 return doc
             return None
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"[Layer3] Error fetching latest decision: {e}")
+            _CUSTOM_PRINT_FUNC(f"[Layer3] Error fetching latest decision: {type(e).__name__}")
             return None
 
     def get_layer3_decision_by_id(self, decision_id: str) -> dict:
@@ -892,7 +892,7 @@ class MongoDBHandler:
             )
             return doc
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"[Layer3] Error fetching decision '{decision_id}': {e}")
+            _CUSTOM_PRINT_FUNC(f"[Layer3] Error fetching decision '{decision_id}': {type(e).__name__}")
             return None
 
     def update_layer3_decision(self, decision_id: str, fields: dict) -> bool:
@@ -904,7 +904,7 @@ class MongoDBHandler:
             )
             return True
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"[Layer3] Error updating decision '{decision_id}': {e}")
+            _CUSTOM_PRINT_FUNC(f"[Layer3] Error updating decision '{decision_id}': {type(e).__name__}")
             return False
 
     def get_layer3_decisions(self, limit: int = 10) -> list:
@@ -918,7 +918,7 @@ class MongoDBHandler:
             )
             return list(cursor)
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"[Layer3] Error fetching decision history: {e}")
+            _CUSTOM_PRINT_FUNC(f"[Layer3] Error fetching decision history: {type(e).__name__}")
             return []
 
     def cancel_pending_layer3_decisions(self) -> int:
@@ -942,7 +942,7 @@ class MongoDBHandler:
                 _CUSTOM_PRINT_FUNC(f"[Layer3] Cancelled {count} pending decision(s).")
             return count
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"[Layer3] Error cancelling pending decisions: {e}")
+            _CUSTOM_PRINT_FUNC(f"[Layer3] Error cancelling pending decisions: {type(e).__name__}")
             return 0
 
     # ── Layer 3 — budget_config ──────────────────────────────────────────────
@@ -975,7 +975,7 @@ class MongoDBHandler:
             doc['_source'] = 'mongodb'
             return doc
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"[Layer3] Error fetching budget_config: {e}")
+            _CUSTOM_PRINT_FUNC(f"[Layer3] Error fetching budget_config: {type(e).__name__}")
             defaults = dict(self._BUDGET_CONFIG_DEFAULTS)
             defaults['_source'] = 'defaults_fallback'
             return defaults
@@ -1000,7 +1000,7 @@ class MongoDBHandler:
             _CUSTOM_PRINT_FUNC(f"[Layer3] budget_config saved: {fields}")
             return True
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"[Layer3] Error saving budget_config: {e}")
+            _CUSTOM_PRINT_FUNC(f"[Layer3] Error saving budget_config: {type(e).__name__}")
             return False
 
     # ── Layer 3 — runtime_constraints ───────────────────────────────────────
@@ -1029,7 +1029,7 @@ class MongoDBHandler:
                 }
             return doc
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"[Layer3] Error fetching runtime_constraints: {e}")
+            _CUSTOM_PRINT_FUNC(f"[Layer3] Error fetching runtime_constraints: {type(e).__name__}")
             return {'active': False, 'error': str(e)}
 
     def save_runtime_constraints(self, constraints: dict) -> bool:
@@ -1050,7 +1050,7 @@ class MongoDBHandler:
             _CUSTOM_PRINT_FUNC(f"[Layer3] runtime_constraints saved (active={fields.get('active')})")
             return True
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"[Layer3] Error saving runtime_constraints: {e}")
+            _CUSTOM_PRINT_FUNC(f"[Layer3] Error saving runtime_constraints: {type(e).__name__}")
             return False
 
     def clear_runtime_constraints(self) -> bool:
@@ -1078,7 +1078,7 @@ class MongoDBHandler:
             _CUSTOM_PRINT_FUNC("[Layer3] runtime_constraints cleared.")
             return True
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"[Layer3] Error clearing runtime_constraints: {e}")
+            _CUSTOM_PRINT_FUNC(f"[Layer3] Error clearing runtime_constraints: {type(e).__name__}")
             return False
 
     # ── Layer 3 — layer3_status ──────────────────────────────────────────────
@@ -1105,7 +1105,7 @@ class MongoDBHandler:
                 }
             return doc
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"[Layer3] Error fetching layer3_status: {e}")
+            _CUSTOM_PRINT_FUNC(f"[Layer3] Error fetching layer3_status: {type(e).__name__}")
             return {'current_status': 'error', 'error': str(e)}
 
     def update_layer3_status(self, fields: dict) -> bool:
@@ -1119,7 +1119,7 @@ class MongoDBHandler:
             )
             return True
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"[Layer3] Error updating layer3_status: {e}")
+            _CUSTOM_PRINT_FUNC(f"[Layer3] Error updating layer3_status: {type(e).__name__}")
             return False
 
     # ── Notifications ─────────────────────────────────────────────────────────
@@ -1133,7 +1133,7 @@ class MongoDBHandler:
             self.__db['notifications'].insert_one(doc)
             return True
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"Error inserting notification: {e}")
+            _CUSTOM_PRINT_FUNC(f"Error inserting notification: {type(e).__name__}")
             return False
 
     def get_notifications(self, since: str = None, limit: int = 50,
@@ -1154,7 +1154,7 @@ class MongoDBHandler:
             )
             return list(cursor)
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"Error fetching notifications: {e}")
+            _CUSTOM_PRINT_FUNC(f"Error fetching notifications: {type(e).__name__}")
             return []
 
     def get_unread_notification_count(self) -> int:
@@ -1162,7 +1162,7 @@ class MongoDBHandler:
         try:
             return self.__db['notifications'].count_documents({'read': False})
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"Error counting unread notifications: {e}")
+            _CUSTOM_PRINT_FUNC(f"Error counting unread notifications: {type(e).__name__}")
             return 0
 
     def mark_notification_read(self, notification_id: str) -> bool:
@@ -1174,7 +1174,7 @@ class MongoDBHandler:
             )
             return result.matched_count > 0
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"Error marking notification read '{notification_id}': {e}")
+            _CUSTOM_PRINT_FUNC(f"Error marking notification read '{notification_id}': {type(e).__name__}")
             return False
 
     def mark_all_notifications_read(self) -> int:
@@ -1186,7 +1186,7 @@ class MongoDBHandler:
             )
             return result.modified_count
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"Error marking all notifications read: {e}")
+            _CUSTOM_PRINT_FUNC(f"Error marking all notifications read: {type(e).__name__}")
             return 0
 
     def clear_notifications(self) -> int:
@@ -1195,7 +1195,7 @@ class MongoDBHandler:
             result = self.__db['notifications'].delete_many({})
             return result.deleted_count
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"Error clearing notifications: {e}")
+            _CUSTOM_PRINT_FUNC(f"Error clearing notifications: {type(e).__name__}")
             return 0
 
     def get_recent_notification(self, dedup_key: str, window_sec: int) -> dict:
@@ -1212,7 +1212,7 @@ class MongoDBHandler:
                 sort=[('created_at', pymongo.DESCENDING)],
             )
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"Error checking recent notification '{dedup_key}': {e}")
+            _CUSTOM_PRINT_FUNC(f"Error checking recent notification '{dedup_key}': {type(e).__name__}")
             return None
 
     def close_connection(self):
@@ -1220,7 +1220,7 @@ class MongoDBHandler:
             self.__client.close()
             return True
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"Error closing connection: {e}")
+            _CUSTOM_PRINT_FUNC(f"Error closing connection: {type(e).__name__}")
             return False
 
     

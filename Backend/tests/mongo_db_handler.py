@@ -13,7 +13,7 @@ class MongoDBHandler:
             self.__client.admin.command('ping')
             print("Pinged your deployment. You successfully connected to MongoDB!")
         except Exception as e:
-            print(e)
+            print(type(e).__name__)
 
         self.__db = self.__client[db_name]
         self.__pi_data_map = {} # maps keys to their respective collection
@@ -52,7 +52,7 @@ class MongoDBHandler:
             self.__pi_data_map[key]['collection'].insert_one(self.__pi_data_map[key]['fields'])
             return True
         except Exception as e:
-            print(f"Error inserting sensor data: {e}")
+            print(f"Error inserting sensor data: {type(e).__name__}")
             return False
 
     def insert_actuator_data(self, key, actuator_value):
@@ -64,7 +64,7 @@ class MongoDBHandler:
             self.__pi_data_map[key]['collection'].insert_one(self.__pi_data_map[key]['fields'])
             return True
         except Exception as e:
-            print(f"Error inserting actuator data: {e}")
+            print(f"Error inserting actuator data: {type(e).__name__}")
             return False
 
     def insert_image_data(self, key, image_path):
@@ -76,21 +76,21 @@ class MongoDBHandler:
             self.__pi_data_map[key]['collection'].insert_one(self.__pi_data_map[key]['fields'])
             return True
         except Exception as e:
-            print(f"Error inserting image data: {e}")
+            print(f"Error inserting image data: {type(e).__name__}")
             return False
 
     def get_data(self, key):
         try:
             return self.__pi_data_map[key]['collection'].find_one()
         except Exception as e:
-            print(f"Error retrieving data: {e}")
+            print(f"Error retrieving data: {type(e).__name__}")
             return None
     
     def get_all_data(self, key):
         try:            
             return self.__pi_data_map[key]['collection'].find()
         except Exception as e:
-            print(f"Error retrieving all data: {e}")
+            print(f"Error retrieving all data: {type(e).__name__}")
             return None
     
     def delete_data(self, key):
@@ -98,7 +98,7 @@ class MongoDBHandler:
             self.__pi_data_map[key]['collection'].delete_many({})
             return True
         except Exception as e:
-            print(f"Error deleting data: {e}")
+            print(f"Error deleting data: {type(e).__name__}")
             return False
 
     def delete_all_data(self):
@@ -106,7 +106,7 @@ class MongoDBHandler:
             self.__db.drop()
             return True
         except Exception as e:
-            print(f"Error deleting all data: {e}")
+            print(f"Error deleting all data: {type(e).__name__}")
             return False
 
     def get_latest_doc_where(self, collection: str, query: dict) -> dict:
@@ -117,7 +117,7 @@ class MongoDBHandler:
                 return doc
             return None
         except Exception as e:
-            print(f"Error retrieving latest document: {e}")
+            print(f"Error retrieving latest document: {type(e).__name__}")
             return None
 
     def close_connection(self):
@@ -125,7 +125,7 @@ class MongoDBHandler:
             self.__client.close()
             return True
         except Exception as e:
-            print(f"Error closing connection: {e}")
+            print(f"Error closing connection: {type(e).__name__}")
             return False
 
     

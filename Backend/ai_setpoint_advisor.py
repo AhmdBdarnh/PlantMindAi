@@ -934,14 +934,7 @@ def _call_openai(prompt: str) -> tuple:
         f"messages={len(request_params['messages'])}"
     )
 
-    try:
-        response = client.chat.completions.create(**request_params)
-    except Exception as api_err:
-        _CUSTOM_PRINT_FUNC(
-            f"[AI Advisor] OpenAI RAW ERROR — type={type(api_err).__name__}  "
-            f"message={api_err}"
-        )
-        raise
+    response = client.chat.completions.create(**request_params)
 
     finish_reason = response.choices[0].finish_reason
     raw_content   = response.choices[0].message.content
@@ -973,7 +966,7 @@ def _call_openai(prompt: str) -> tuple:
         return parsed, raw_text
     except json.JSONDecodeError as e:
         raise RuntimeError(
-            f"AI returned invalid JSON: {e}\nRaw (first 500 chars): {raw_text[:500]}"
+            f"AI returned invalid JSON: {e}"
         )
 
 
@@ -1253,7 +1246,7 @@ def run_advisor(triggered_by: str = "scheduler") -> dict:
         try:
             ai_json, raw_response = _call_openai(prompt)
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"[AI Advisor] OpenAI call failed: {e}")
+            _CUSTOM_PRINT_FUNC(f"[AI Advisor] OpenAI call failed: {type(e).__name__}")
             _decrement_rate_limit()
             safe_reason = _classify_openai_error(e)
             # Save a failed record so the attempt is visible in the dashboard

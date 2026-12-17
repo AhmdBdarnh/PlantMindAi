@@ -29,7 +29,7 @@ class S3Handler:
                 ExpiresIn=expiry_seconds,
             )
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"❌ Error generating presigned URL: {e}")
+            _CUSTOM_PRINT_FUNC(f"❌ Error generating presigned URL: {type(e).__name__}")
             return self.get_s3_url(object_key)
 
     def upload_bytes(self, data: bytes, object_name: str) -> str:
@@ -47,10 +47,10 @@ class S3Handler:
             _CUSTOM_PRINT_FUNC("❌ AWS credentials not found.")
             return None
         except botocore.exceptions.ClientError as e:
-            _CUSTOM_PRINT_FUNC(f"❌ AWS Client Error: {e}")
+            _CUSTOM_PRINT_FUNC(f"❌ AWS Client Error: {type(e).__name__}")
             return None
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"❌ Error uploading bytes: {e}")
+            _CUSTOM_PRINT_FUNC(f"❌ Error uploading bytes: {type(e).__name__}")
             return None
 
     def upload_file(self, file_path: str, object_name: str) -> None:
@@ -63,7 +63,7 @@ class S3Handler:
         except botocore.exceptions.PartialCredentialsError:
             _CUSTOM_PRINT_FUNC("❌ Incomplete AWS credentials.")
         except botocore.exceptions.ClientError as e:
-            _CUSTOM_PRINT_FUNC(f"❌ AWS Client Error: {e}")
+            _CUSTOM_PRINT_FUNC(f"❌ AWS Client Error: {type(e).__name__}")
         except FileNotFoundError:
             _CUSTOM_PRINT_FUNC("❌ Local file not found. Check FILE_PATH.")
 
@@ -71,7 +71,7 @@ class S3Handler:
         try:
             return f"https://{self.__bucket_name}.s3.{self.__s3_region}.amazonaws.com/{object_key}"
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"❌ Error generating S3 URL: {e}")
+            _CUSTOM_PRINT_FUNC(f"❌ Error generating S3 URL: {type(e).__name__}")
             return None
         
     def download_file(self, object_key: str, download_path: str) -> None:
@@ -83,11 +83,11 @@ class S3Handler:
         except botocore.exceptions.PartialCredentialsError:
             _CUSTOM_PRINT_FUNC("❌ Incomplete AWS credentials.")
         except botocore.exceptions.ClientError as e:
-            _CUSTOM_PRINT_FUNC(f"❌ AWS Client Error: {e}")
+            _CUSTOM_PRINT_FUNC(f"❌ AWS Client Error: {type(e).__name__}")
         except FileNotFoundError:
             _CUSTOM_PRINT_FUNC("❌ Local file not found. Check FILE_PATH.")
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"❌ Error downloading file: {e}")
+            _CUSTOM_PRINT_FUNC(f"❌ Error downloading file: {type(e).__name__}")
 
     def download_last_x_images(self, prefix: str, x: int) -> None:
         try:
@@ -105,9 +105,9 @@ class S3Handler:
         except botocore.exceptions.PartialCredentialsError:
             _CUSTOM_PRINT_FUNC("❌ Incomplete AWS credentials.")
         except botocore.exceptions.ClientError as e:
-            _CUSTOM_PRINT_FUNC(f"❌ AWS Client Error: {e}")
+            _CUSTOM_PRINT_FUNC(f"❌ AWS Client Error: {type(e).__name__}")
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"❌ Error downloading last {x} images: {e}")
+            _CUSTOM_PRINT_FUNC(f"❌ Error downloading last {x} images: {type(e).__name__}")
     
     def list_objects(self, prefix: str = None) -> list:
         """
@@ -133,10 +133,10 @@ class S3Handler:
             _CUSTOM_PRINT_FUNC("❌ AWS credentials not found.")
             return []
         except botocore.exceptions.ClientError as e:
-            _CUSTOM_PRINT_FUNC(f"❌ AWS Client Error: {e}")
+            _CUSTOM_PRINT_FUNC(f"❌ AWS Client Error: {type(e).__name__}")
             return []
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"❌ Error listing objects: {e}")
+            _CUSTOM_PRINT_FUNC(f"❌ Error listing objects: {type(e).__name__}")
             return []
 
     def get_num_of_files(self, prefix: str = None) -> int:
@@ -158,8 +158,8 @@ class S3Handler:
             _CUSTOM_PRINT_FUNC("❌ Incomplete AWS credentials.")
             return 0
         except botocore.exceptions.ClientError as e:
-            _CUSTOM_PRINT_FUNC(f"❌ AWS Client Error: {e}")
+            _CUSTOM_PRINT_FUNC(f"❌ AWS Client Error: {type(e).__name__}")
             return 0
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"❌ Error getting number of files: {e}")
+            _CUSTOM_PRINT_FUNC(f"❌ Error getting number of files: {type(e).__name__}")
             return 0

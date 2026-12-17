@@ -26,14 +26,14 @@ class MqttHandler:
                     try:
                         client.reconnect()
                     except Exception as e:
-                        print("Reconnect failed:", e)
+                        print("Reconnect failed:", type(e).__name__)
 
 
             def __on_message(client, userdata, message):
                 try:
                     topic = message.topic
                     payload = message.payload.decode("utf-8")
-                    _CUSTOM_PRINT_FUNC(f"Received message on topic '{topic}': {payload}")
+                    _CUSTOM_PRINT_FUNC(f"Received message on topic '{topic}'")
                     
                     if payload not in [None, "On", "Off", "manual", "autonomous"]:
                         if 'setpoints' in topic:                        
@@ -43,9 +43,9 @@ class MqttHandler:
                     elif payload in ["manual", "autonomous"]:
                         self.__sub_map[topic](payload)                        
                 except json.JSONDecodeError:
-                    _CUSTOM_PRINT_FUNC(f"Error decoding JSON payload: {message.payload.decode('utf-8')} for topic: {message.topic}")
+                    _CUSTOM_PRINT_FUNC(f"Error decoding JSON payload for topic: {message.topic}")
                 except Exception as e:
-                    _CUSTOM_PRINT_FUNC(f"Error processing message: {e} for topic: {message.topic}")
+                    _CUSTOM_PRINT_FUNC(f"Error processing message: {type(e).__name__} for topic: {message.topic}")
                     
             self.__client.on_connect = __on_connect
             self.__client.on_message = __on_message
@@ -55,7 +55,7 @@ class MqttHandler:
             self.__sub_map = {}
             self.__pub_map = {}
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"Error initializing MQTT client: {e}")
+            _CUSTOM_PRINT_FUNC(f"Error initializing MQTT client: {type(e).__name__}")
             raise        
 
     def set_subscription(self, topic, callback):
@@ -65,7 +65,7 @@ class MqttHandler:
             _CUSTOM_PRINT_FUNC(f"Subscribed to topic: {topic}")
             return True
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"Error subscribing to topic {topic}: {e}")
+            _CUSTOM_PRINT_FUNC(f"Error subscribing to topic {topic}: {type(e).__name__}")
             return False
 
     def set_publish(self, topic, pub_tolerance, retain=False):
@@ -74,7 +74,7 @@ class MqttHandler:
             _CUSTOM_PRINT_FUNC(f"Publish set for topic: {topic} with tolerance: {pub_tolerance}")
             return True
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"Error setting publish for topic {topic}: {e}")
+            _CUSTOM_PRINT_FUNC(f"Error setting publish for topic {topic}: {type(e).__name__}")
             return False
 
     def publish(self, topic, payload: Union[int, float]) -> None:
@@ -86,19 +86,19 @@ class MqttHandler:
                 if abs(self.__pub_map[topic]['last_published_value'] - payload) >= self.__pub_map[topic]['tolerance']:
                     self.__client.publish(topic, payload, qos=1, retain=self.__pub_map[topic]['retain'])
                     self.__pub_map[topic]['last_published_value'] = payload                
-            _CUSTOM_PRINT_FUNC(f"Published to topic: {topic} with payload: {payload}")
+            _CUSTOM_PRINT_FUNC(f"Published to topic: {topic}")
             # time.sleep(0.1)
             return True
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"Error publishing to topic {topic}: {e}")
+            _CUSTOM_PRINT_FUNC(f"Error publishing to topic {topic}: {type(e).__name__}")
             return False
     
     def publish(self, topic, payload: str) -> None:
         try:
             self.__client.publish(topic, payload, qos=1, retain=self.__pub_map[topic]['retain'])
-            _CUSTOM_PRINT_FUNC(f"Published to topic: {topic} with payload: {payload}")
+            _CUSTOM_PRINT_FUNC(f"Published to topic: {topic}")
             # time.sleep(0.1)
             return True
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"Error publishing to topic {topic}: {e}")
+            _CUSTOM_PRINT_FUNC(f"Error publishing to topic {topic}: {type(e).__name__}")
             return False

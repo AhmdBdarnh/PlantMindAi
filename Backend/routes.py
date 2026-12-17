@@ -112,8 +112,8 @@ def init_routes(
             resp.headers['Expires']       = '0'
             return resp
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"[/api/sensors] ERROR: {e}")
-            return jsonify({'success': False, 'error': str(e)}), 500
+            _CUSTOM_PRINT_FUNC(f"[/api/sensors] ERROR: {type(e).__name__}")
+            return jsonify({'success': False, 'error': type(e).__name__}), 500
 
     # ── Daily resource costs + cycle start date ──────────────────────────────
 
@@ -145,8 +145,8 @@ def init_routes(
             resp.headers['Cache-Control'] = 'no-store'
             return resp
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"[/api/resources/daily] ERROR: {e}")
-            return jsonify({'success': False, 'error': str(e)}), 500
+            _CUSTOM_PRINT_FUNC(f"[/api/resources/daily] ERROR: {type(e).__name__}")
+            return jsonify({'success': False, 'error': type(e).__name__}), 500
 
     # ── Resource price constants ──────────────────────────────────────────────
 
@@ -189,8 +189,8 @@ def init_routes(
             resp.headers['Cache-Control'] = 'no-store'
             return resp
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"[/api/resources/daily-history] ERROR: {e}")
-            return jsonify({'success': False, 'error': str(e)}), 500
+            _CUSTOM_PRINT_FUNC(f"[/api/resources/daily-history] ERROR: {type(e).__name__}")
+            return jsonify({'success': False, 'error': type(e).__name__}), 500
 
     # ── Health endpoint ───────────────────────────────────────────────────────
 
@@ -233,7 +233,7 @@ def init_routes(
                 'status':        'error',
                 'backend_alive': True,
                 'sensor_loop_alive': False,
-                'last_error':    str(e),
+                'last_error':    type(e).__name__,
             }), 200
 
     # ── Actuator endpoints ────────────────────────────────────────────────────
@@ -291,7 +291,7 @@ def init_routes(
                 },
             })
         except Exception as e:
-            return jsonify({'success': False, 'error': str(e)}), 500
+            return jsonify({'success': False, 'error': type(e).__name__}), 500
 
     @bp.route('/api/actuators/heater', methods=['POST'])
     def control_heater():
@@ -313,7 +313,7 @@ def init_routes(
             env_actuators.set_mqtt_dc_value_heater(duty_cycle)
             return jsonify({'success': True, 'duty_cycle': duty_cycle})
         except Exception as e:
-            return jsonify({'success': False, 'error': str(e)}), 500
+            return jsonify({'success': False, 'error': type(e).__name__}), 500
 
     @bp.route('/api/actuators/light', methods=['POST'])
     def control_light():
@@ -335,7 +335,7 @@ def init_routes(
             env_actuators.set_mqtt_dc_value_light_strip(duty_cycle)
             return jsonify({'success': True, 'duty_cycle': duty_cycle})
         except Exception as e:
-            return jsonify({'success': False, 'error': str(e)}), 500
+            return jsonify({'success': False, 'error': type(e).__name__}), 500
 
     @bp.route('/api/actuators/fan', methods=['POST'])
     def control_fan():
@@ -357,7 +357,7 @@ def init_routes(
             env_actuators.set_mqtt_dc_value_fan(duty_cycle)
             return jsonify({'success': True, 'duty_cycle': duty_cycle})
         except Exception as e:
-            return jsonify({'success': False, 'error': str(e)}), 500
+            return jsonify({'success': False, 'error': type(e).__name__}), 500
 
     @bp.route('/api/actuators/water_pump', methods=['POST'])
     def control_water_pump():
@@ -379,7 +379,7 @@ def init_routes(
             env_actuators.set_mqtt_dc_value_water_pump(duty_cycle)
             return jsonify({'success': True, 'duty_cycle': duty_cycle})
         except Exception as e:
-            return jsonify({'success': False, 'error': str(e)}), 500
+            return jsonify({'success': False, 'error': type(e).__name__}), 500
 
     @bp.route('/api/actuators/fertilizer_pump', methods=['POST'])
     def control_fertilizer_pump():
@@ -401,7 +401,7 @@ def init_routes(
             env_actuators.set_mqtt_dc_value_fertilizer_pump(duty_cycle)
             return jsonify({'success': True, 'duty_cycle': duty_cycle})
         except Exception as e:
-            return jsonify({'success': False, 'error': str(e)}), 500
+            return jsonify({'success': False, 'error': type(e).__name__}), 500
 
     # ── Operation mode ────────────────────────────────────────────────────────
 
@@ -419,7 +419,7 @@ def init_routes(
             setpoints.set_operation_mode(mode)
             return jsonify({'success': True, 'mode': mode})
         except Exception as e:
-            return jsonify({'success': False, 'error': str(e)}), 500
+            return jsonify({'success': False, 'error': type(e).__name__}), 500
 
     # ── Resource reset ────────────────────────────────────────────────────────
 
@@ -487,7 +487,7 @@ def init_routes(
                 'l3_cancelled': cancelled,
             })
         except Exception as e:
-            return jsonify({'success': False, 'error': str(e)}), 500
+            return jsonify({'success': False, 'error': type(e).__name__}), 500
 
     @bp.route('/api/reset_resources', methods=['POST'])
     def reset_resources():
@@ -553,7 +553,7 @@ def init_routes(
                 'l3_cancelled': cancelled,
             })
         except Exception as e:
-            return jsonify({'success': False, 'error': str(e)}), 500
+            return jsonify({'success': False, 'error': type(e).__name__}), 500
 
     # ── Setpoints ─────────────────────────────────────────────────────────────
 
@@ -586,7 +586,7 @@ def init_routes(
 
             return jsonify({'success': True, 'setpoints': setpoints.get_all_setpoints()})
         except Exception as e:
-            return jsonify({'success': False, 'error': str(e)}), 500
+            return jsonify({'success': False, 'error': type(e).__name__}), 500
 
     # ── Plant health ──────────────────────────────────────────────────────────
 
@@ -611,8 +611,8 @@ def init_routes(
             return jsonify({'success': False, 'error': 'No images captured for health check'}), 500
         except Exception as e:
             if 'already in progress' in str(e):
-                return jsonify({'success': False, 'error': str(e)}), 409
-            return jsonify({'success': False, 'error': str(e)}), 500
+                return jsonify({'success': False, 'error': 'Capture already in progress'}), 409
+            return jsonify({'success': False, 'error': type(e).__name__}), 500
 
     # ── Plant health from DB ──────────────────────────────────────────────────
 
@@ -627,7 +627,7 @@ def init_routes(
                 doc['created_at'] = doc['created_at'].isoformat()
             return jsonify({'success': True, 'result': doc}), 200
         except Exception as e:
-            return jsonify({'success': False, 'error': str(e)}), 500
+            return jsonify({'success': False, 'error': type(e).__name__}), 500
 
     @bp.route('/api/plant-health/history', methods=['GET'])
     def get_plant_health_history_db():
@@ -640,7 +640,7 @@ def init_routes(
                     r['created_at'] = r['created_at'].isoformat()
             return jsonify({'success': True, 'results': results}), 200
         except Exception as e:
-            return jsonify({'success': False, 'error': str(e)}), 500
+            return jsonify({'success': False, 'error': type(e).__name__}), 500
 
     @bp.route('/api/camera/status', methods=['GET'])
     def get_camera_status():
@@ -661,7 +661,7 @@ def init_routes(
                 return jsonify({'success': True, 'message': 'Capture lock released.'}), 200
             return jsonify({'success': True, 'message': 'Lock was not held — nothing to release.'}), 200
         except Exception as e:
-            return jsonify({'success': False, 'error': str(e)}), 500
+            return jsonify({'success': False, 'error': type(e).__name__}), 500
 
     # ── Capture sessions ──────────────────────────────────────────────────────
 
@@ -687,7 +687,7 @@ def init_routes(
                     session['timestamp'] = session['timestamp'].isoformat()
             return jsonify({'success': True, 'sessions': sessions}), 200
         except Exception as e:
-            return jsonify({'success': False, 'error': str(e)}), 500
+            return jsonify({'success': False, 'error': type(e).__name__}), 500
 
     @bp.route('/api/capture_sessions', methods=['POST'])
     def trigger_capture_now():
@@ -706,7 +706,7 @@ def init_routes(
             try:
                 capture_manager.run_full_capture_cycle(triggered_by='manual')
             except Exception as e:
-                _CUSTOM_PRINT_FUNC(f"[Capture] Background manual capture error: {e}")
+                _CUSTOM_PRINT_FUNC(f"[Capture] Background manual capture error: {type(e).__name__}")
 
         threading.Thread(target=_run, daemon=True).start()
         return jsonify({'success': True, 'pending': True}), 202
@@ -725,7 +725,7 @@ def init_routes(
                     log['timestamp'] = ts.isoformat()
             return jsonify({'success': True, 'logs': logs}), 200
         except Exception as e:
-            return jsonify({'success': False, 'error': str(e)}), 500
+            return jsonify({'success': False, 'error': type(e).__name__}), 500
 
     # ── Legacy capture endpoints ──────────────────────────────────────────────
 
@@ -751,7 +751,7 @@ def init_routes(
                 })
             return jsonify({'success': True, 'captures': captures}), 200
         except Exception as e:
-            return jsonify({'success': False, 'error': str(e)}), 500
+            return jsonify({'success': False, 'error': type(e).__name__}), 500
 
     @bp.route('/api/capture_images', methods=['POST'])
     def capture_images_now():
@@ -774,8 +774,8 @@ def init_routes(
             return jsonify({'success': True, 'captures': [entry]}), 200
         except Exception as e:
             if 'already in progress' in str(e):
-                return jsonify({'success': False, 'error': str(e)}), 409
-            return jsonify({'success': False, 'error': str(e)}), 500
+                return jsonify({'success': False, 'error': 'Capture already in progress'}), 409
+            return jsonify({'success': False, 'error': type(e).__name__}), 500
 
     # ── Local image capture ───────────────────────────────────────────────────
 
@@ -837,7 +837,7 @@ def init_routes(
             objects.sort(key=lambda o: o['last_modified'], reverse=True)
             return jsonify({'success': True, 'count': len(objects), 'files': objects})
         except Exception as e:
-            return jsonify({'success': False, 'error': str(e)}), 500
+            return jsonify({'success': False, 'error': type(e).__name__}), 500
 
     # ── Web / camera stream routes ────────────────────────────────────────────
 
@@ -917,7 +917,7 @@ def init_routes(
                                 'message': 'No growth measurements yet.'}), 200
             return jsonify({'success': True, 'data': _serialize_growth_doc(doc)}), 200
         except Exception as e:
-            return jsonify({'success': False, 'error': str(e)}), 500
+            return jsonify({'success': False, 'error': type(e).__name__}), 500
 
     @bp.route('/api/growth/history', methods=['GET'])
     def get_growth_history():
@@ -931,7 +931,7 @@ def init_routes(
                 'data':    [_serialize_growth_doc(d) for d in docs],
             }), 200
         except Exception as e:
-            return jsonify({'success': False, 'error': str(e)}), 500
+            return jsonify({'success': False, 'error': type(e).__name__}), 500
 
     @bp.route('/api/growth/run-latest-s3', methods=['POST'])
     def run_growth_latest_s3():
@@ -946,10 +946,10 @@ def init_routes(
             return jsonify({'success': True, 'data': _serialize_growth_doc(doc)}), 200
         except RuntimeError as e:
             if 'already in progress' in str(e):
-                return jsonify({'success': False, 'error': str(e)}), 409
-            return jsonify({'success': False, 'error': str(e)}), 400
+                return jsonify({'success': False, 'error': 'Capture already in progress'}), 409
+            return jsonify({'success': False, 'error': type(e).__name__}), 400
         except Exception as e:
-            return jsonify({'success': False, 'error': str(e)}), 500
+            return jsonify({'success': False, 'error': type(e).__name__}), 500
 
     @bp.route('/api/growth/capture-and-analyze', methods=['POST'])
     def growth_capture_and_analyze():
@@ -1003,14 +1003,14 @@ def init_routes(
             return jsonify({
                 'success':      False,
                 'capture_busy': 'already in progress' in str(e),
-                'error':        str(e),
+                'error':        type(e).__name__,
             }), http_status
         except Exception as e:
             busy = 'already in progress' in str(e)
             return jsonify({
                 'success':      False,
                 'capture_busy': busy,
-                'error':        str(e),
+                'error':        type(e).__name__,
             }), (409 if busy else 500)
 
     # ── AI Setpoint Advisor endpoints ─────────────────────────────────────────
@@ -1035,7 +1035,7 @@ def init_routes(
                 'rate_limit': ai_setpoint_advisor.get_rate_limit_info(),
             }), 200
         except Exception as e:
-            return jsonify({'success': False, 'error': str(e)}), 500
+            return jsonify({'success': False, 'error': type(e).__name__}), 500
 
     @bp.route('/api/ai-advisor/history', methods=['GET'])
     def ai_advisor_get_history():
@@ -1050,7 +1050,7 @@ def init_routes(
                         doc[field] = val.isoformat()
             return jsonify({'success': True, 'recommendations': docs, 'count': len(docs)}), 200
         except Exception as e:
-            return jsonify({'success': False, 'error': str(e)}), 500
+            return jsonify({'success': False, 'error': type(e).__name__}), 500
 
     @bp.route('/api/ai-advisor/run', methods=['POST'])
     def ai_advisor_run_now():
@@ -1077,7 +1077,7 @@ def init_routes(
             try:
                 ai_setpoint_advisor.run_advisor(triggered_by='manual')
             except Exception as e:
-                _CUSTOM_PRINT_FUNC(f"[AI Advisor] Manual run error: {e}")
+                _CUSTOM_PRINT_FUNC(f"[AI Advisor] Manual run error: {type(e).__name__}")
 
         threading.Thread(target=_run, daemon=True).start()
         return jsonify({
@@ -1115,7 +1115,7 @@ def init_routes(
                 'layer3_result':        result,
             }), 200
         except Exception as e:
-            return jsonify({'success': False, 'error': str(e)}), 500
+            return jsonify({'success': False, 'error': type(e).__name__}), 500
 
     @bp.route('/api/ai-advisor/<rec_id>/reject', methods=['POST'])
     def ai_advisor_reject(rec_id):
@@ -1134,7 +1134,7 @@ def init_routes(
             })
             return jsonify({'success': True, 'message': 'Recommendation rejected.', 'reason': reason}), 200
         except Exception as e:
-            return jsonify({'success': False, 'error': str(e)}), 500
+            return jsonify({'success': False, 'error': type(e).__name__}), 500
 
     # ── Layer 3 — Resource / Budget Manager endpoints ────────────────────────
 
@@ -1196,7 +1196,7 @@ def init_routes(
             try:
                 _l3.run()
             except Exception as e:
-                _CUSTOM_PRINT_FUNC(f"[Layer3] Manual run error: {e}")
+                _CUSTOM_PRINT_FUNC(f"[Layer3] Manual run error: {type(e).__name__}")
 
         threading.Thread(target=_bg, daemon=True, name='Layer3-manual').start()
         return jsonify({
@@ -1238,7 +1238,7 @@ def init_routes(
                 'message':  None if doc else 'No Layer 3 decisions yet.',
             }), 200
         except Exception as e:
-            return jsonify({'success': False, 'error': str(e)}), 500
+            return jsonify({'success': False, 'error': type(e).__name__}), 500
 
     @bp.route('/api/layer3/approve', methods=['POST'])
     def layer3_approve():
@@ -1425,8 +1425,8 @@ def init_routes(
             }), 200
 
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"[Layer3 Approve] ERROR: {e}")
-            return jsonify({'success': False, 'error': str(e)}), 500
+            _CUSTOM_PRINT_FUNC(f"[Layer3 Approve] ERROR: {type(e).__name__}")
+            return jsonify({'success': False, 'error': type(e).__name__}), 500
 
     @bp.route('/api/layer3/reject', methods=['POST'])
     def layer3_reject():
@@ -1492,7 +1492,7 @@ def init_routes(
                 'reason':      reason,
             }), 200
         except Exception as e:
-            return jsonify({'success': False, 'error': str(e)}), 500
+            return jsonify({'success': False, 'error': type(e).__name__}), 500
 
     @bp.route('/api/layer3/budget-config', methods=['GET', 'POST'])
     def layer3_budget_config():
@@ -1521,7 +1521,7 @@ def init_routes(
             cfg.pop('_source', None)
             return jsonify({'success': True, 'message': 'Budget config updated.', 'config': cfg}), 200
         except Exception as e:
-            return jsonify({'success': False, 'error': str(e)}), 500
+            return jsonify({'success': False, 'error': type(e).__name__}), 500
 
     @bp.route('/api/layer3/history', methods=['GET'])
     def layer3_get_history():
@@ -1535,7 +1535,7 @@ def init_routes(
                 'count':     len(docs),
             }), 200
         except Exception as e:
-            return jsonify({'success': False, 'error': str(e)}), 500
+            return jsonify({'success': False, 'error': type(e).__name__}), 500
 
     # ── Actuator history (all 5 actuators, state-change events) ─────────────
 
@@ -1559,7 +1559,7 @@ def init_routes(
                         ev[field] = val.isoformat()
             return jsonify({'success': True, 'events': events, 'count': len(events)}), 200
         except Exception as e:
-            return jsonify({'success': False, 'error': str(e)}), 500
+            return jsonify({'success': False, 'error': type(e).__name__}), 500
 
     # ── Actuator dashboard (enriched: sensors + setpoints + reason) ──────────
 
@@ -1875,8 +1875,8 @@ def init_routes(
                 },
             })
         except Exception as e:
-            _CUSTOM_PRINT_FUNC(f"[/api/actuators/dashboard] ERROR: {e}")
-            return jsonify({'success': False, 'error': str(e)}), 500
+            _CUSTOM_PRINT_FUNC(f"[/api/actuators/dashboard] ERROR: {type(e).__name__}")
+            return jsonify({'success': False, 'error': type(e).__name__}), 500
 
     # ── Notifications (UI bell + toast) ───────────────────────────────────────
     @bp.route('/api/notifications', methods=['GET'])
@@ -1897,7 +1897,7 @@ def init_routes(
                 'unread_count': mongo_db_handler.get_unread_notification_count(),
             }), 200
         except Exception as e:
-            return jsonify({'success': False, 'error': str(e)}), 500
+            return jsonify({'success': False, 'error': type(e).__name__}), 500
 
     @bp.route('/api/notifications/<notification_id>/read', methods=['POST'])
     def notifications_mark_read(notification_id):
@@ -1909,7 +1909,7 @@ def init_routes(
                 'unread_count': mongo_db_handler.get_unread_notification_count(),
             }), (200 if ok else 404)
         except Exception as e:
-            return jsonify({'success': False, 'error': str(e)}), 500
+            return jsonify({'success': False, 'error': type(e).__name__}), 500
 
     @bp.route('/api/notifications/read-all', methods=['POST'])
     def notifications_mark_all_read():
@@ -1918,7 +1918,7 @@ def init_routes(
             updated = mongo_db_handler.mark_all_notifications_read()
             return jsonify({'success': True, 'updated': updated, 'unread_count': 0}), 200
         except Exception as e:
-            return jsonify({'success': False, 'error': str(e)}), 500
+            return jsonify({'success': False, 'error': type(e).__name__}), 500
 
     @bp.route('/api/notifications/clear', methods=['DELETE'])
     def notifications_clear():
@@ -1927,7 +1927,7 @@ def init_routes(
             removed = mongo_db_handler.clear_notifications()
             return jsonify({'success': True, 'removed': removed, 'unread_count': 0}), 200
         except Exception as e:
-            return jsonify({'success': False, 'error': str(e)}), 500
+            return jsonify({'success': False, 'error': type(e).__name__}), 500
 
     # ── Register blueprint ────────────────────────────────────────────────────
     app.register_blueprint(bp)

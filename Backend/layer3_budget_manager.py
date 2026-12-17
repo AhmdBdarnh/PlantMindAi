@@ -685,7 +685,7 @@ def _ai_make_decision(
         import ai_setpoint_advisor
         parsed, raw = ai_setpoint_advisor._call_openai(prompt)
     except Exception as e:
-        _CUSTOM_PRINT_FUNC(f"[Layer3] AI decision failed ({e}) — failing safe to BLOCK.")
+        _CUSTOM_PRINT_FUNC(f"[Layer3] AI decision failed ({type(e).__name__}) — failing safe to BLOCK.")
         doc = _assemble_doc(
             did, layer2_doc, budget_gate,
             decision    = DECISION_BLOCK,
@@ -696,7 +696,7 @@ def _ai_make_decision(
             constraints = {},
         )
         doc["ai_powered"] = True
-        doc["ai_error"]   = str(e)
+        doc["ai_error"]   = type(e).__name__
         return doc
 
     decision = str(parsed.get("decision", "")).strip().upper()

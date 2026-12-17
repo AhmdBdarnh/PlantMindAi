@@ -62,6 +62,8 @@ consumption/
 
 # Credentials and secrets
 .env
+.env.*
+!.env.example
 credentials.json
 config.json
 *.pem
