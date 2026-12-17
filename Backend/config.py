@@ -4,6 +4,10 @@ Change values here to affect the whole application.
 """
 import os
 import board
+from pathlib import Path
+from dotenv import load_dotenv
+
+load_dotenv(Path(__file__).resolve().parent / ".env")
 
 # ── Timing intervals ──────────────────────────────────────────────────────────
 CAPTURE_INTERVAL_SECONDS = 86400                   # capture images every 24 hours
@@ -22,15 +26,15 @@ ADS1115_SOIL_WET_VAL    = 7000
 ESP32_I2C_ADDRESS  = 0x30
 ESP32_ENDIANNESS   = 'big'
 
-# ── MQTT (HiveMQ cloud) ───────────────────────────────────────────────────────
-MQTT_HOST = "114fcbcf879e4e88a21d9f0bd7ab1ccc.s1.eu.hivemq.cloud"
-MQTT_PORT = 8883
-MQTT_USER = "REDACTED"
-MQTT_PASS = "REDACTED"
+# ── MQTT (HiveMQ cloud) ──────────────────────────
+MQTT_HOST = os.environ["MQTT_HOST"]
+MQTT_PORT = int(os.getenv("MQTT_PORT", "8883"))
+MQTT_USER = os.environ["MQTT_USER"]
+MQTT_PASS = os.environ["MQTT_PASS"]
 
-# ── MongoDB Atlas ─────────────────────────────────────────────────────────────
-MONGO_URI     = "mongodb+srv://PlantMind:REDACTED@plantmindai.lma5ro9.mongodb.net/?retryWrites=true&w=majority&appName=PlantMindAi"
-MONGO_DB_NAME = "GreenHouse"
+# ── MongoDB Atlas ───────────────────────────────
+MONGO_URI = os.environ["MONGO_URI"]
+MONGO_DB_NAME = os.getenv("MONGO_DB_NAME", "GreenHouse")
 
 # ── AWS S3 ────────────────────────────────────────────────────────────────────
 AWS_S3_BUCKET = os.environ.get('AWS_S3_BUCKET', 'plant-mindai')

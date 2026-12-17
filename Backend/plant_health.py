@@ -9,11 +9,17 @@ HEALTH_DETAILS = "local_name,description,url,treatment,classification,common_nam
 
 class PlantHealthChecker:
     def __init__(self, api_key=None):
-        self._api_key = api_key or os.environ.get(
-            'PLANT_ID_API_KEY', 'REDACTED'
-        )
-        _base_url = os.environ.get('PLANT_ID_API_URL', 'https://plant.id/api/v3').rstrip('/')
-        self._health_url = _base_url + '/health_assessment'
+        self._api_key = api_key or os.getenv("PLANT_ID_API_KEY")
+
+        if not self._api_key:
+            raise ValueError("PLANT_ID_API_KEY is not configured")
+
+        _base_url = os.getenv(
+            "PLANT_ID_API_URL",
+            "https://plant.id/api/v3"
+        ).rstrip("/")
+
+        self._health_url = _base_url + "/health_assessment"
 
     def check_health(self, images_b64: list) -> dict:
         """

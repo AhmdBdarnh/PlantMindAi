@@ -32,11 +32,13 @@ ALERT_EMAIL_FROM         = os.getenv('ALERT_EMAIL_FROM', '').strip()
 # Gmail shows App Passwords grouped with spaces (e.g. "REDACTED");
 # strip all whitespace so login works whether or not the spaces are kept.
 ALERT_EMAIL_APP_PASSWORD = os.getenv('ALERT_EMAIL_APP_PASSWORD', '').replace(' ', '')
-ALERT_EMAIL_TO           = os.getenv('ALERT_EMAIL_TO', 'ahmds3b@gmail.com').strip()
-
+ALERT_EMAIL_TO = os.getenv('ALERT_EMAIL_TO', '').strip()
 # Email is only active when a sender account + app password are configured.
-EMAIL_ENABLED = bool(ALERT_EMAIL_FROM and ALERT_EMAIL_APP_PASSWORD)
-
+EMAIL_ENABLED = bool(
+    ALERT_EMAIL_FROM
+    and ALERT_EMAIL_APP_PASSWORD
+    and ALERT_EMAIL_TO
+)
 # ── Cooldown settings ─────────────────────────────────────────────────────────
 # Same alert will not be re-sent until the cooldown expires.
 

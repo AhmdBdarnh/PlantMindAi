@@ -8,13 +8,19 @@ import datetime
 # from pymongo.server_api import ServerApi
 
 
-HOST = "smartgreen-884cb6eb.a03.euc1.aws.hivemq.cloud"
-PORT = 8883
-USERNAME = "REDACTED"
-PASSWORD = "REDACTED"
+import os
+from pathlib import Path
+from dotenv import load_dotenv
 
-MONGO_URT = "mongodb+srv://smartGh-00:REDACTED@greenhouse.ibf6l7y.mongodb.net/?retryWrites=true&w=majority&appName=GreenHouse"
-MONGO_DB_NAME = "GreenHouse"
+load_dotenv(Path(__file__).resolve().parents[2] / ".env")
+
+HOST = os.environ["TEST_MQTT_HOST"]
+PORT = int(os.getenv("TEST_MQTT_PORT", "8883"))
+USERNAME = os.environ["TEST_MQTT_USER"]
+PASSWORD = os.environ["TEST_MQTT_PASS"]
+
+MONGO_URT = os.environ["TEST_MONGO_URI"]
+MONGO_DB_NAME = os.getenv("TEST_MONGO_DB_NAME", "GreenHouse")
 
 
 class MongoDBHandler:
