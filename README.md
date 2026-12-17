@@ -1,3 +1,7 @@
+![PlantMind AI](./plantmind-banner.png)
+
+*Concept illustration of the PlantMind AI system.*
+
 # PlantMind AI
 
 ### AI-Powered, Resource-Aware Greenhouse Control System
